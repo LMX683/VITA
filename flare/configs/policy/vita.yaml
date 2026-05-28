@@ -25,7 +25,7 @@ policy:
     num_sampling_steps: 6
 
   flow_net:
-    name: simple
+    name: simple_flow_net
     hidden_dim: 512
     num_layers: 4
     mlp_ratio: 4
