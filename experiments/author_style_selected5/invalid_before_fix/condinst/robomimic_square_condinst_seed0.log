@@ -1,0 +1,232 @@
+2026-05-31 12:49:25 - __main__ - INFO - Starting training...
+2026-05-31 12:49:25 - __main__ - INFO - Using policy: vita
+2026-05-31 12:49:25 - __main__ - INFO - Configuration:
+session: condinst_seed0
+base_dir: ${hydra:runtime.cwd}
+output_dir: ${base_dir}/flare_outputs/${task.name}/${policy.name}/${session}
+log_dir: ${output_dir}/logs
+checkpoint_dir: ${output_dir}/checkpoints
+checkpoint_path: null
+eval_dir: ${output_dir}/eval
+val_dir: ${output_dir}/val
+resume: false
+debug: false
+seed: 0
+device: cuda:0
+optimizer_lr: 0.0001
+optimizer_lr_backbone: 1.0e-05
+optimizer_betas:
+- 0.95
+- 0.999
+optimizer_eps: 1.0e-08
+optimizer_weight_decay: 1.0e-06
+scheduler_name: cosine
+scheduler_warmup_steps: 500
+use_ema: true
+ema_power: 0.75
+train:
+  steps: 10000
+  batch_size: 128
+  num_workers: 8
+  log_freq: 100
+  save_freq: 2000
+  keep_freq: 50000
+  grad_clip_norm: 1.0
+  save_best: true
+val:
+  num_episodes: 2
+  val_offline_freq: 500
+  val_online_freq: 0
+  eval_n_episodes: 20
+  eval_n_envs: 5
+  batch_size: 512
+  num_viz_videos: 4
+  num_viz_samples: 4
+tensorboard:
+  enable: false
+wandb:
+  enable: false
+  project: vita-${task.name}
+  entity: null
+  name: ${session}-${policy.name}
+  notes: null
+  group: ${policy.name}
+  tags:
+  - ${policy.name}
+  - ${policy.runner}
+  - ${policy.flow_matcher.name}
+  upload_checkpoints: false
+resize_shape:
+- 256
+- 256
+crop_shape:
+- 224
+- 224
+task:
+  name: robomimic_square
+  dataset_repo_id: iantc104/robomimic_sim_square
+  dataset_root: ${oc.env:FLARE_DATASETS_DIR}/iantc104/robomimic_sim_square
+  dataset_episodes: null
+  override_stats:
+    observation.images.agentview_image:
+      mean:
+      - - - 0.485
+      - - - 0.456
+      - - - 0.406
+      std:
+      - - - 0.229
+      - - - 0.224
+      - - - 0.225
+  env_package: gym_robomimic
+  env_name: square-v0
+  env_kwargs:
+    max_episode_steps: 400
+  fps: 20
+  image_keys:
+  - observation.images.agentview_image
+  state_key: observation.state
+  action_key: action
+  state_dim: 43
+  action_dim: 7
+policy:
+  name: vita
+  runner: policy_trainer
+  action_horizon: 8
+  pred_horizon: 16
+  obs_horizon: 1
+  observer:
+    name: resnet18
+    tokenize: false
+  vita:
+    decode_flow_latents: true
+    consistency_weight: 1.0
+    enc_contrastive_weight: 0.0
+    flow_contrastive_weight: 0.0
+    latent_dim: 512
+  flow_matcher:
+    name: exact
+    sigma: 0.0
+    num_sampling_steps: 6
+  flow_net:
+    name: simple_flow_net
+    hidden_dim: 512
+    num_layers: 4
+    mlp_ratio: 4
+    dropout: 0.0
+  obs_ae:
+    recon_weight: 0.0
+    hidden_dim: 512
+    num_layers: 1
+  action_ae:
+    kl_weight: 0.0
+    use_variational: false
+    enc_recon_weight: 0.5
+    flow_recon_weight: 0.5
+    recon_loss_type: l1
+    freeze_encoder: false
+    freeze_decoder: false
+    net:
+      encoder_type: cnn
+      decoder_type: simple
+      enc_hidden_dim: 512
+      dec_hidden_dim: 512
+      latent_dim: ${policy.vita.latent_dim}
+      num_heads: 8
+      mlp_ratio: 4
+      dropout: 0.0
+      num_layers: 4
+  use_instruction: true
+  instruction_conditioning:
+    enabled: true
+    embedding_dim: 128
+    modulation_type: film
+    num_instructions: 8
+    use_task_id: true
+  task_id: 7
+
+2026-05-31 12:49:25 - flare.policies.vita.vita_policy - INFO - Using 1D vision features.
+2026-05-31 12:49:25 - flare.policies.vita.vita_policy - INFO - InstructionEmbedder enabled: embedding_dim=128, num_tasks=8
+2026-05-31 12:49:25 - flare.policies.vita.vita_policy - INFO - Using cnn encoder and simple decoder for action autoencoder.
+2026-05-31 12:49:25 - flare.policies.vita.vita_policy - INFO - Using MLP for flow velocity prediction.
+2026-05-31 12:49:26 - __main__ - INFO - Number of parameters: 30.95M | Trainable params: 30.95M
+2026-05-31 12:49:26 - flare.utils.dataset_utils - INFO - Creating dataset with repo_id=iantc104/robomimic_sim_square and root=/opt/data/lmx/VLA/VITA/gym-av-aloha/outputs/iantc104/robomimic_sim_square
+2026-05-31 12:49:26 - flare.utils.dataset_utils - INFO - Delta timestamps:
+{   'action': [   0.0,
+                  0.05,
+                  0.1,
+                  0.15,
+                  0.2,
+                  0.25,
+                  0.3,
+                  0.35,
+                  0.4,
+                  0.45,
+                  0.5,
+                  0.55,
+                  0.6,
+                  0.65,
+                  0.7,
+                  0.75],
+    'observation.images.agentview_image': [0.0],
+    'observation.state': [0.0]}
+2026-05-31 12:49:32 - flare.utils.dataset_utils - INFO - Creating dataset with repo_id=iantc104/robomimic_sim_square and root=/opt/data/lmx/VLA/VITA/gym-av-aloha/outputs/iantc104/robomimic_sim_square
+2026-05-31 12:49:32 - flare.utils.dataset_utils - INFO - Delta timestamps:
+{   'action': [   0.0,
+                  0.05,
+                  0.1,
+                  0.15,
+                  0.2,
+                  0.25,
+                  0.3,
+                  0.35,
+                  0.4,
+                  0.45,
+                  0.5,
+                  0.55,
+                  0.6,
+                  0.65,
+                  0.7,
+                  0.75],
+    'observation.images.agentview_image': [0.0],
+    'observation.state': [0.0]}
+2026-05-31 12:49:38 - __main__ - INFO - Train: 26104 frames | 174 episodes | 191 batches
+2026-05-31 12:49:38 - __main__ - INFO - Val: 26104 frames | 174 episodes | 1 batches
+2026-05-31 12:49:39 - flare.runners.policy_trainer - INFO - Starting training from step 0 to 10000
+2026-05-31 12:50:16 - flare.runners.policy_trainer - INFO - step:100 smpl:13K ep:85 epch:0.49 loss:1.995 grad_norm:7.335 lr:1.0e-05 update_s:0.333 data_s:0.036
+2026-05-31 12:50:51 - flare.runners.policy_trainer - INFO - step:200 smpl:26K ep:171 epch:0.98 loss:0.711 grad_norm:2.772 lr:3.0e-05 update_s:0.314 data_s:0.037
+2026-05-31 12:51:22 - flare.runners.policy_trainer - INFO - step:300 smpl:38K ep:256 epch:1.47 loss:0.547 grad_norm:2.406 lr:5.0e-05 update_s:0.305 data_s:0.004
+2026-05-31 12:51:58 - flare.runners.policy_trainer - INFO - step:400 smpl:51K ep:341 epch:1.96 loss:0.454 grad_norm:2.384 lr:7.0e-05 update_s:0.316 data_s:0.037
+2026-05-31 12:52:30 - flare.runners.policy_trainer - INFO - step:500 smpl:64K ep:427 epch:2.45 loss:0.419 grad_norm:2.052 lr:9.0e-05 update_s:0.319 data_s:0.003
+2026-05-31 12:52:30 - flare.runners.policy_trainer - INFO - Offline validation at step 500
+Error executing job with overrides: ['policy=condinst', 'task=robomimic_square', 'session=condinst_seed0', 'seed=0', 'device=cuda:0', 'train.steps=10000', 'train.batch_size=128', 'train.num_workers=8', 'val.val_offline_freq=500', 'val.val_online_freq=0', 'train.save_freq=2000', 'wandb.enable=false', 'policy.task_id=7']
+Traceback (most recent call last):
+  File "/opt/data/lmx/VLA/VITA/flare/train.py", line 104, in train
+    runner.train(
+  File "/opt/data/lmx/VLA/VITA/flare/runners/policy_trainer.py", line 216, in train
+    val_metrics = self.validate_offline()
+  File "/opt/data/lmx/VLA/VITA/flare/runners/policy_trainer.py", line 110, in validate_offline
+    for batch_idx, batch in enumerate(self.val_dataloader):
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/utils/data/dataloader.py", line 708, in __next__
+    data = self._next_data()
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/utils/data/dataloader.py", line 1480, in _next_data
+    return self._process_data(data)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/utils/data/dataloader.py", line 1505, in _process_data
+    data.reraise()
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/_utils.py", line 733, in reraise
+    raise exception
+IndexError: Caught IndexError in DataLoader worker process 0.
+Original Traceback (most recent call last):
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/utils/data/_utils/worker.py", line 349, in _worker_loop
+    data = fetcher.fetch(index)  # type: ignore[possibly-undefined]
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/utils/data/_utils/fetch.py", line 52, in fetch
+    data = [self.dataset[idx] for idx in possibly_batched_index]
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/torch/utils/data/_utils/fetch.py", line 52, in <listcomp>
+    data = [self.dataset[idx] for idx in possibly_batched_index]
+  File "/opt/data/lmx/VLA/VITA/gym-av-aloha/gym_av_aloha/datasets/av_aloha_dataset.py", line 353, in __getitem__
+    query_indices, padding = self._get_query_indices(idx, ep_idx)
+  File "/opt/data/lmx/VLA/VITA/gym-av-aloha/gym_av_aloha/datasets/av_aloha_dataset.py", line 290, in _get_query_indices
+    ep_start = self.episode_data_index["from"][ep_idx]
+IndexError: index 2 is out of bounds for dimension 0 with size 2
+
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

@@ -1,0 +1,55 @@
+{
+  "task": "robomimic_square",
+  "policy": "baseline",
+  "policy_config_name": "vita",
+  "experiment_policy": "baseline",
+  "task_id": 7,
+  "branch": "vita-baseline",
+  "commit": null,
+  "training_status": "failed",
+  "start_time": "2026-05-31 11:56:30",
+  "end_time": null,
+  "train_wall_time": null,
+  "final_step": 500,
+  "final_loss": 0.426,
+  "initial_loss": 1.946,
+  "min_loss": 0.426,
+  "mean_last_100_loss": 0.8162,
+  "loss_drop_ratio": 0.7810894141829394,
+  "final_grad_norm": 2.21,
+  "mean_last_100_grad_norm": 3.4450000000000003,
+  "final_lr": 9e-05,
+  "avg_update_s": 0.323,
+  "avg_data_s": 0.0256,
+  "eval_metrics": {
+    "pc_success": null,
+    "avg_sum_reward": null,
+    "avg_max_reward": null,
+    "eval_s": null,
+    "eval_ep_s": null,
+    "action_mse": null,
+    "time_per_chunk_ms": null,
+    "time_per_action_ms": null,
+    "chunks_per_sec": null
+  },
+  "efficiency_metrics": {
+    "inference_ms_per_action": null,
+    "checkpoint_size_mb": null,
+    "gpu_mem_gb": 72.0478515625,
+    "num_params_m": null
+  },
+  "checkpoint_paths": {},
+  "checkpoint_exists": false,
+  "run_dir": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_square/vita/baseline_seed0",
+  "log_path": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/robomimic_square_baseline_seed0.log",
+  "error_message": "IndexError: index 2 is out of bounds for dimension 0 with size 2",
+  "warnings": [],
+  "missing_metrics": [
+    "eval_metrics",
+    "checkpoint_size_mb"
+  ],
+  "notes": [
+    "训练失败: IndexError: index 2 is out of bounds for dimension 0 with size 2",
+    "Loss 下降 78.1%"
+  ]
+}

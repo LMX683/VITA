@@ -1,0 +1,16 @@
+task,policy,status,final_step,final_loss,pc_success,avg_max_reward,checkpoint_path,run_dir,notes
+hook_package,baseline,completed_valid,10000,N/A,N/A,N/A,N/A,runs/hook_package/baseline_seed0,Training completed but no eval metrics in log
+hook_package,condinst,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/condinst
+hook_package,vlsource,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/vlsource
+slot_insertion,baseline,completed_valid,10000,N/A,N/A,N/A,N/A,runs/slot_insertion/baseline_seed0,Training completed but no eval metrics in log
+slot_insertion,condinst,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/condinst
+slot_insertion,vlsource,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/vlsource
+thread_needle,baseline,failed,235,N/A,N/A,N/A,N/A,runs/thread_needle/baseline_seed0,CUDA OOM error
+thread_needle,condinst,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/condinst
+thread_needle,vlsource,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/vlsource
+robomimic_can,baseline,completed_valid,10000,0.095,100.0,1.0,flare_outputs/robomimic_can/vita/vita-20260530_191039/checkpoints/step_0000010000,runs/robomimic_can/baseline_seed0,Training completed with eval metrics
+robomimic_can,condinst,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/condinst
+robomimic_can,vlsource,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/vlsource
+robomimic_square,baseline,failed,231,N/A,N/A,N/A,N/A,runs/robomimic_square/baseline_seed0,IndexError in dataset
+robomimic_square,condinst,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/condinst
+robomimic_square,vlsource,pending_rerun,N/A,N/A,N/A,N/A,N/A,N/A,Pre-fix results moved to invalid_before_fix/vlsource

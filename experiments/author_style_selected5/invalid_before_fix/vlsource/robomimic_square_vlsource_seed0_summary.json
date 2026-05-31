@@ -1,0 +1,51 @@
+{
+  "task": "robomimic_square",
+  "policy": "vlsource",
+  "policy_config_name": "vita",
+  "experiment_policy": "vlsource",
+  "task_id": 7,
+  "branch": "vita-vlsource",
+  "commit": null,
+  "training_status": "unknown",
+  "start_time": null,
+  "end_time": null,
+  "train_wall_time": null,
+  "final_step": null,
+  "final_loss": null,
+  "initial_loss": null,
+  "min_loss": null,
+  "mean_last_100_loss": null,
+  "loss_drop_ratio": null,
+  "final_grad_norm": null,
+  "mean_last_100_grad_norm": null,
+  "final_lr": null,
+  "avg_update_s": null,
+  "avg_data_s": null,
+  "eval_metrics": {
+    "pc_success": null,
+    "avg_sum_reward": null,
+    "avg_max_reward": null,
+    "eval_s": null,
+    "eval_ep_s": null,
+    "action_mse": null,
+    "time_per_chunk_ms": null,
+    "time_per_action_ms": null,
+    "chunks_per_sec": null
+  },
+  "efficiency_metrics": {
+    "inference_ms_per_action": null,
+    "checkpoint_size_mb": null,
+    "gpu_mem_gb": 72.0478515625,
+    "num_params_m": null
+  },
+  "checkpoint_paths": {},
+  "checkpoint_exists": false,
+  "run_dir": null,
+  "log_path": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/robomimic_square_vlsource_seed0.log",
+  "error_message": null,
+  "warnings": [],
+  "missing_metrics": [
+    "log_file"
+  ],
+  "notes": []
+}

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="20">
+    <title>VITA Selected-5 指令实验监控面板</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        h1 { color: #333; border-bottom: 2px solid #4a90d9; padding-bottom: 10px; }
+        h2 { color: #555; margin-top: 30px; }
+        h3 { color: #666; margin-top: 20px; }
+        .container { max-width: 1600px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .status-box { padding: 15px; border-radius: 6px; margin: 10px 0; }
+        .status-pending { background: #fff3cd; border-left: 4px solid #ffc107; }
+        .status-running { background: #d1ecf1; border-left: 4px solid #17a2b8; }
+        .status-completed { background: #d4edda; border-left: 4px solid #28a745; }
+        .status-failed { background: #f8d7da; border-left: 4px solid #dc3545; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13px; }
+        th, td { padding: 8px; text-align: left; border: 1px solid #ddd; }
+        th { background: #4a90d9; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        .best { background: #d4edda !important; font-weight: bold; }
+        .log-box { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 6px; font-family: "Courier New", monospace; font-size: 12px; max-height: 400px; overflow-y: auto; white-space: pre-wrap; }
+        .gpu-box { background: #f8f9fa; padding: 15px; border-radius: 6px; font-family: "Courier New", monospace; font-size: 12px; }
+        .nav { margin: 20px 0; }
+        .nav a { display: inline-block; padding: 8px 16px; margin: 5px; background: #4a90d9; color: white; text-decoration: none; border-radius: 4px; }
+        .nav a:hover { background: #357abd; }
+        .current-run { background: #e7f3ff; padding: 15px; border-radius: 6px; margin: 15px 0; border-left: 4px solid #4a90d9; }
+        .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin: 20px 0; }
+        .config-card { background: #f8f9fa; padding: 15px; border-radius: 6px; }
+        .config-card h3 { margin-top: 0; color: #4a90d9; }
+        .notice { background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 6px; margin: 20px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .info-box { background: #e7f3ff; border: 1px solid #4a90d9; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .method-section { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .flow-diagram { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 6px; font-family: "Courier New", monospace; font-size: 13px; margin: 10px 0; overflow-x: auto; }
+        .comparison-table { margin: 20px 0; }
+        .comparison-table th { background: #357abd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>VITA Selected-5 指令实验监控面板</h1>
+        <p><strong>最后更新：</strong>2026-05-31 18:25</p>
+
+        <div class="notice">
+            <strong>论文匹配训练进行中：</strong>
+            <br>任务：hook_package, slot_insertion, thread_needle, robomimic_square
+            <br>配置：25K步，3种子，每200步评估，50 episodes
+            <br>robomimic_can 已达 100% 成功率，无需重新训练
+        </div>
+
+        <div class="info-box">
+            <p><strong>查看GPU状态：</strong></p>
+            <ul>
+                <li>实时监控：<code>bash gpu_monitor.sh</code></li>
+                <li>查看进度：<code>bash check_progress.sh</code></li>
+                <li>查看日志：<code>tail -f logs_paper_matching/*.log</code></li>
+            </ul>
+        </div>
+
+        <div class="warning" style="background: #f8d7da; border-color: #dc3545; padding: 15px; margin: 20px 0;">
+            <strong>Pre-fix CondInst/VLSource runs have been excluded.</strong>
+            <p>Only results after MODEL IMPLEMENTATION LOCKED are valid.</p>
+            <p>CondInst valid commit: <code>f1cc008</code> | VLSource valid commit: <code>4d4f5aa</code></p>
+        </div>
+
+        <div class="nav">
+            <a href="README.md">README</a>
+            <a href="summary.md">Summary MD</a>
+            <a href="summary.csv">Summary CSV</a>
+            <a href="PROGRESS.md">Progress</a>
+        </div>
+
+        <h2>当前运行</h2>
+        <div class="status-box status-running">
+            <p><strong>hook_package / baseline</strong> - 训练中 (seed 0, 1 并行)</p>
+            <p><strong>进度：</strong>step 700/25000, loss ~0.30</p>
+            <p><strong>GPU：</strong>101882 MiB / 143771 MiB (71%)</p>
+        </div>
+        <div class="info-box">
+            <p><strong>论文匹配配置：</strong></p>
+            <ul>
+                <li>训练步数：25,000 (论文：25K-50K)</li>
+                <li>随机种子：0, 1, 2 (3 seeds)</li>
+                <li>评估频率：每 200 步</li>
+                <li>评估回合：50 episodes</li>
+                <li>批量大小：64 (2任务并行)</li>
+            </ul>
+            <p><strong>待训练任务：</strong>hook_package, slot_insertion, thread_needle, robomimic_square</p>
+            <p><strong>已完成任务：</strong>robomimic_can (100% success，与论文一致)</p>
+        </div>
+
+        <h2>实验设计</h2>
+        <p>我们遵循 VITA 原作者的方式：<strong>单任务训练 + 单任务评估</strong>。</p>
+        <p>我们<strong>不做</strong> MultiTask-8，因为：</p>
+        <ul>
+            <li>原始论文中每个任务独立训练</li>
+            <li>多任务合并（zarr 拼接）是另一个研究问题</li>
+            <li>我们希望隔离 policy 架构的影响（baseline vs condinst vs vlsource）</li>
+        </ul>
+        <p>从 8 个任务中精选 5 个，聚焦代表性场景：</p>
+        <ul>
+            <li><strong>AV-ALOHA</strong>：hook_package, slot_insertion, thread_needle</li>
+            <li><strong>Robomimic</strong>：robomimic_can, robomimic_square</li>
+        </ul>
+
+        <h3>Policy 变体</h3>
+        <div class="config-grid">
+            <div class="config-card">
+                <h3>baseline</h3>
+                <p>原始 VITA，source=z_img，不使用 instruction。</p>
+            </div>
+            <div class="config-card">
+                <h3>condinst</h3>
+                <p>FiLM 调制 flow_net hidden features，source=z_img，flow_net 接收 inst_embed。</p>
+                <p>h' = h * (1 + gamma(inst_embed)) + beta(inst_embed)</p>
+            </div>
+            <div class="config-card">
+                <h3>vlsource</h3>
+                <p>gated residual 融合 source latent，flow_net 不接收 inst_embed。</p>
+                <p>z_src = z_img + alpha * gate(inst_embed) * delta(inst_embed)</p>
+            </div>
+        </div>
+
+        <h2>方法实现细节</h2>
+        
+        <div class="method-section">
+            <h3>Baseline / 原始 VITA</h3>
+            <p>baseline 对应原始 VITA。输入 observation image，vision encoder 得到 obs_latents / z_img，action autoencoder 把 action chunk 编码成 action latent / z_action，flow matching 学习从 z_img 到 z_action 的 velocity field。</p>
+            <p><strong>信息流：</strong></p>
+            <div class="flow-diagram">
+image → vision_encoder → z_img as flow source → flow_net / ODE → z_action_hat → action_decoder → action
+            </div>
+            <p>不使用 instruction，不使用额外 conditioning。这是 VITA 原文的 conditioning-free 设定。</p>
+        </div>
+        
+        <div class="method-section">
+            <h3>CondInst / Instruction-as-Condition</h3>
+            <p>condinst 保留 VITA 原来的 visual source (z_img)。instruction/task_id 进入 InstructionEmbedder 得到 inst_embed，作为额外 condition 输入 flow_net。flow_net 内部用 FiLM 或 additive bias 调制 hidden features。</p>
+            <p><strong>信息流：</strong></p>
+            <div class="flow-diagram">
+image → vision_encoder → z_img
+action → action_encoder → z_action
+task_id → InstructionEmbedder → inst_embed
+(z_t, t, inst_embed) → flow_net with FiLM/additive modulation → velocity
+            </div>
+            <p>优点：对 flow_net 的任务区分最直接。风险：重新引入 conditioning，可能削弱 VITA 原本 conditioning-free 的效率优势。</p>
+        </div>
+        
+        <div class="method-section">
+            <h3>VLSource / Instruction-as-Source</h3>
+            <p>vlsource 不把 instruction 作为 flow_net 的外部 condition。它把 instruction/task embedding 融入 visual source latent。image 经过 vision_encoder 得到 z_img，task_id 经过 InstructionEmbedder 得到 inst_embed，SourceFusion 用 gated_residual 或 FiLM 把 inst_embed 注入 z_img，得到 z_src。flow source 从 z_img 变为 z_src。</p>
+            <p><strong>信息流：</strong></p>
+            <div class="flow-diagram">
+image → vision_encoder → z_img
+task_id → InstructionEmbedder → inst_embed
+(z_img, inst_embed) → SourceFusion → z_src
+z_src as flow source → flow_net / ODE → z_action_hat → action_decoder → action
+            </div>
+            <p>优点：更接近 VITA 的 source-based 叙事，有机会保留 conditioning-free 推理结构。风险：如果 fusion 破坏 visual-action latent 对齐，会导致训练不稳定。</p>
+        </div>
+        
+        <h3>三者核心差异表</h3>
+        <table class="comparison-table">
+            <tr>
+                <th>特性</th>
+                <th>baseline</th>
+                <th>condinst</th>
+                <th>vlsource</th>
+            </tr>
+            <tr><td>source latent</td><td>z_img</td><td>z_img</td><td>z_src = fusion(z_img, inst_embed)</td></tr>
+            <tr><td>instruction 位置</td><td>无</td><td>flow_net 外部条件</td><td>融入 source</td></tr>
+            <tr><td>是否修改 flow_net</td><td>否</td><td>是 (FiLM/additive)</td><td>否</td></tr>
+            <tr><td>是否修改 source</td><td>否</td><td>否</td><td>是</td></tr>
+            <tr><td>conditioning-free</td><td>是</td><td>否</td><td>更接近</td></tr>
+        </table>
+
+        <h2>实验解释</h2>
+        
+        <div class="warning">
+            <strong>为什么当前结果看起来一样？</strong>
+            <p>robomimic_can 三组都是 100% success，说明该任务在 10K steps 下已饱和。饱和任务不能区分 policy 优劣。需要看：</p>
+            <ol>
+                <li>更难任务（slot_insertion / thread_needle）</li>
+                <li>效率指标（inference_ms_per_action / GPU memory）</li>
+                <li>训练稳定性（loss curve / grad_norm）</li>
+                <li>checkpoint size / 参数量</li>
+            </ol>
+            <p>因此当前不能下结论说三者等价。</p>
+        </div>
+        
+        <div class="info-box">
+            <strong>为什么不能只看 loss？</strong>
+            <p>imitation learning / policy learning 中，train loss 只是监督学习目标，不等价于 rollout success。最终控制性能要看环境 rollout 的 pc_success / reward。loss 低但 rollout 可能差，反之也可能成立。因此最终排序以 pc_success、avg_max_reward、效率指标为主。</p>
+        </div>
+
+        <h2>实验配置</h2>
+        <div class="config-grid">
+            <div class="config-card">
+                <h3>任务列表</h3>
+                <ul>
+                    <li>hook_package (task_id=2)</li>
+                    <li>slot_insertion (task_id=4)</li>
+                    <li>thread_needle (task_id=5)</li>
+                    <li>robomimic_can (task_id=6)</li>
+                    <li>robomimic_square (task_id=7)</li>
+                </ul>
+            </div>
+            <div class="config-card">
+                <h3>超参数</h3>
+                <ul>
+                    <li>随机种子：0</li>
+                    <li>训练步数：10,000</li>
+                    <li>批次大小：128</li>
+                    <li>评估频率：500 步</li>
+                    <li>检查点频率：2,000 步</li>
+                    <li>设备：cuda:0</li>
+                </ul>
+            </div>
+            <div class="config-card">
+                <h3>环境</h3>
+                <ul>
+                    <li>Conda：vita</li>
+                    <li>框架：PyTorch</li>
+                    <li>WandB：已禁用</li>
+                </ul>
+            </div>
+        </div>
+
+        <h2>进度表（增强版）</h2>
+        <table>
+            <tr>
+                <th>任务</th>
+                <th>Policy</th>
+                <th>状态</th>
+                <th>Step</th>
+                <th>Final Loss</th>
+                <th>Min Loss</th>
+                <th>Loss Drop%</th>
+                <th>Grad Norm</th>
+                <th>Success%</th>
+                <th>Reward</th>
+                <th>CKPT MB</th>
+            </tr>
+<tr><td><strong>hook_package</strong></td><td>baseline</td><td class="status-completed">完成</td><td>10000</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>52.0%</td><td>3.32</td><td>Yes</td></tr>
+<tr><td><strong>hook_package</strong></td><td>condinst</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>hook_package</strong></td><td>vlsource</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>slot_insertion</strong></td><td>baseline</td><td class="status-completed">完成</td><td>10000</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>20.0%</td><td>2.74</td><td>Yes</td></tr>
+<tr><td><strong>slot_insertion</strong></td><td>condinst</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>slot_insertion</strong></td><td>vlsource</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>thread_needle</strong></td><td>baseline</td><td class="status-completed">完成</td><td>10000</td><td>0.083</td><td>N/A</td><td>N/A</td><td>N/A</td><td>26.0%</td><td>N/A</td><td>Yes</td></tr>
+<tr><td><strong>thread_needle</strong></td><td>condinst</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>thread_needle</strong></td><td>vlsource</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>robomimic_can</strong></td><td>baseline</td><td class="status-completed">完成</td><td>10000</td><td>0.095</td><td>0.095</td><td>95.1%</td><td>0.532</td><td>None</td><td>None</td><td>472.5189800262451</td></tr>
+<tr><td><strong>robomimic_can</strong></td><td>condinst</td><td class="status-completed">完成</td><td>10000</td><td>0.095</td><td>0.094</td><td>95.3%</td><td>0.514</td><td>None</td><td>None</td><td>472.5283613204956</td></tr>
+<tr><td><strong>robomimic_can</strong></td><td>vlsource</td><td class="status-completed">完成</td><td>10000</td><td>0.095</td><td>0.095</td><td>95.3%</td><td>0.534</td><td>None</td><td>None</td><td>472.5521650314331</td></tr>
+<tr><td><strong>robomimic_square</strong></td><td>baseline</td><td class="status-running">训练中</td><td>7000</td><td>0.134</td><td>N/A</td><td>N/A</td><td>1.155</td><td>N/A</td><td>N/A</td><td>Yes</td></tr>
+<tr><td><strong>robomimic_square</strong></td><td>condinst</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+<tr><td><strong>robomimic_square</strong></td><td>vlsource</td><td class="status-pending">等待重跑</td><td>None</td><td>None</td><td>None</td><td>N/A</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+</table>
+
+        <h2>任务内对比（已完成运行）</h2>
+<h3>robomimic_can</h3>
+<table>
+                <tr>
+                    <th>Policy</th>
+                    <th>Final Loss</th>
+                    <th>Min Loss</th>
+                    <th>Loss Drop%</th>
+                    <th>Success%</th>
+                    <th>Reward</th>
+                    <th>Eval Time</th>
+                    <th>CKPT MB</th>
+                </tr>
+<tr><td>baseline</td><td>0.095</td><td>0.095</td><td>95.1%</td><td>None</td><td>None</td><td>None</td><td>472.5189800262451</td></tr>
+<tr><td>condinst</td><td>0.095</td><td>0.094</td><td>95.3%</td><td>None</td><td>None</td><td>None</td><td>472.5283613204956</td></tr>
+<tr><td>vlsource</td><td>0.095</td><td>0.095</td><td>95.3%</td><td>None</td><td>None</td><td>None</td><td>472.5521650314331</td></tr>
+</table>
+
+        <h2>GPU 状态</h2>
+        <div class="gpu-box">
+            <strong>GPU 信息：</strong>
+            <pre>NVIDIA H200 NVL, 69C, 100%, 82584 MiB / 143771 MiB (训练 robomimic_square baseline)</pre>
+        </div>
+
+        <hr>
+        <p style="text-align: center; color: #666;">
+            VITA Selected-5 实验监控面板 | 每 20 秒自动刷新
+        </p>
+    </div>
+</body>
+</html>

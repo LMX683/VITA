@@ -1,0 +1,20 @@
+{
+    "task": "hook_package",
+    "task_id": 2,
+    "policy": "baseline",
+    "branch": "vita-baseline",
+    "git_commit": "f1cc0082741c248ba5c643a23b5f644b9dc3f0ee",
+    "git_branch": "vita-condinst",
+    "seed": 1,
+    "train_steps": 25000,
+    "eval_freq": 200,
+    "checkpoint_freq": 5000,
+    "batch_size": 64,
+    "batch_size": 64,
+    "eval_n_episodes": 50,
+    "eval_n_envs": 5,
+    "device": "cuda:0",
+    "run_dir": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/runs_paper_matching/hook_package/hook_package_baseline_seed1",
+    "log_file": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs_paper_matching/hook_package_baseline_seed1.log",
+    "paper_matching": true
+}

@@ -1,0 +1,15 @@
+{
+  "task": "hook_package",
+  "policy": "baseline",
+  "training_status": "completed_eval_valid",
+  "eval_backfilled": true,
+  "eval_backfill_note": "training completed earlier; eval metrics were backfilled after cleanup",
+  "eval_n_episodes": 50,
+  "avg_sum_reward": 107.36,
+  "avg_max_reward": 3.32,
+  "pc_success": 52.0,
+  "eval_s": 1513.6660573482513,
+  "eval_ep_s": 30.27332115650177,
+  "checkpoint_path": "/opt/data/lmx/VLA/VITA/flare_outputs/avaloha_hook_package/vita/baseline_seed0/checkpoints/step_0000010000",
+  "eval_timestamp": "2026-05-31T16:56:45.850592"
+}

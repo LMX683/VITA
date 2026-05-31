@@ -1,0 +1,54 @@
+{
+  "task": "robomimic_can",
+  "policy": "baseline",
+  "policy_config_name": "vita",
+  "experiment_policy": "baseline",
+  "task_id": 6,
+  "branch": "vita-baseline",
+  "commit": null,
+  "training_status": "completed",
+  "start_time": "2026-05-30 19:10:39",
+  "end_time": "2026-05-30 20:26:27",
+  "train_wall_time": 4548.0,
+  "final_step": 10000,
+  "final_loss": 0.095,
+  "initial_loss": 1.952,
+  "min_loss": 0.095,
+  "mean_last_100_loss": 0.1680099999999999,
+  "loss_drop_ratio": 0.9513319672131147,
+  "final_grad_norm": 0.532,
+  "mean_last_100_grad_norm": 1.2187599999999998,
+  "final_lr": 9e-09,
+  "avg_update_s": 0.3196400000000003,
+  "avg_data_s": 0.02426999999999998,
+  "eval_metrics": {
+    "pc_success": null,
+    "avg_sum_reward": null,
+    "avg_max_reward": null,
+    "eval_s": null,
+    "eval_ep_s": null,
+    "action_mse": 0.060280345380306244,
+    "time_per_chunk_ms": 0.5901975303210996,
+    "time_per_action_ms": 0.00037259945096029015,
+    "chunks_per_sec": 1694.34799135121
+  },
+  "efficiency_metrics": {
+    "inference_ms_per_action": 0.00037259945096029015,
+    "checkpoint_size_mb": 472.5189800262451,
+    "gpu_mem_gb": 72.0478515625,
+    "num_params_m": null
+  },
+  "checkpoint_paths": {
+    "final_step": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/vita-20260530_191039/checkpoints/step_0000010000"
+  },
+  "checkpoint_exists": true,
+  "run_dir": null,
+  "log_path": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/robomimic_can_baseline_seed0.log",
+  "error_message": null,
+  "warnings": [],
+  "missing_metrics": [],
+  "notes": [
+    "训练完成，共 10000 步",
+    "Loss 下降 95.1%"
+  ]
+}

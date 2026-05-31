@@ -1,0 +1,43 @@
+2026年 05月 31日 星期日 01:29:37 CST: vlsource training completed
+Summary written to:
+  /opt/data/lmx/VLA/VITA/experiments/author_style_selected5/summary.csv
+  /opt/data/lmx/VLA/VITA/experiments/author_style_selected5/summary.md
+2026年 05月 31日 星期日 01:29:37 CST: Launching robomimic_square / baseline
+========================================
+Selected-5 Single-Task Training
+========================================
+Task:     robomimic_square (task_id=7)
+Policy:   baseline (branch=vita-baseline, config=baseline)
+Seed:     0
+Steps:    10000
+Device:   cuda:0
+Run dir:  /opt/data/lmx/VLA/VITA/experiments/author_style_selected5/runs/robomimic_square/baseline_seed0
+Log file: /opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/robomimic_square_baseline_seed0.log
+========================================
+Command:
+/opt/data/lmx/miniconda3/envs/vita/bin/python -m flare.train \
+    policy=baseline \
+    task=robomimic_square \
+    session=baseline_seed0 \
+    seed=0 \
+    device=cuda:0 \
+    train.steps=10000 \
+    train.batch_size=128 \
+    train.num_workers=8 \
+    val.val_offline_freq=500 \
+    val.val_online_freq=0 \
+    train.save_freq=2000 \
+    wandb.enable=false
+
+In 'default_policy': Could not find 'policy/baseline'
+
+Available options in 'policy':
+	condinst
+	vita
+	vlsource
+Config search path:
+	provider=hydra, path=pkg://hydra.conf
+	provider=main, path=file:///opt/data/lmx/VLA/VITA/flare/configs
+	provider=schema, path=structured://
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

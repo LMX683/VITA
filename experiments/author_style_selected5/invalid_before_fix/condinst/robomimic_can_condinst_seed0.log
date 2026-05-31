@@ -1,0 +1,348 @@
+2026-05-30 23:25:05 - __main__ - INFO - Starting training...
+2026-05-30 23:25:05 - __main__ - INFO - Using policy: vita
+2026-05-30 23:25:05 - __main__ - INFO - Configuration:
+session: condinst_seed0
+base_dir: ${hydra:runtime.cwd}
+output_dir: ${base_dir}/flare_outputs/${task.name}/${policy.name}/${session}
+log_dir: ${output_dir}/logs
+checkpoint_dir: ${output_dir}/checkpoints
+checkpoint_path: null
+eval_dir: ${output_dir}/eval
+val_dir: ${output_dir}/val
+resume: false
+debug: false
+seed: 0
+device: cuda:0
+optimizer_lr: 0.0001
+optimizer_lr_backbone: 1.0e-05
+optimizer_betas:
+- 0.95
+- 0.999
+optimizer_eps: 1.0e-08
+optimizer_weight_decay: 1.0e-06
+scheduler_name: cosine
+scheduler_warmup_steps: 500
+use_ema: true
+ema_power: 0.75
+train:
+  steps: 10000
+  batch_size: 128
+  num_workers: 8
+  log_freq: 100
+  save_freq: 2000
+  keep_freq: 50000
+  grad_clip_norm: 1.0
+  save_best: true
+val:
+  num_episodes: 2
+  val_offline_freq: 500
+  val_online_freq: 0
+  eval_n_episodes: 20
+  eval_n_envs: 5
+  batch_size: 512
+  num_viz_videos: 4
+  num_viz_samples: 4
+tensorboard:
+  enable: false
+wandb:
+  enable: false
+  project: vita-${task.name}
+  entity: null
+  name: ${session}-${policy.name}
+  notes: null
+  group: ${policy.name}
+  tags:
+  - ${policy.name}
+  - ${policy.runner}
+  - ${policy.flow_matcher.name}
+  upload_checkpoints: false
+resize_shape:
+- 256
+- 256
+crop_shape:
+- 224
+- 224
+task:
+  name: robomimic_can
+  dataset_repo_id: iantc104/robomimic_sim_can
+  dataset_root: ${oc.env:FLARE_DATASETS_DIR}/iantc104/robomimic_sim_can
+  dataset_episodes: null
+  override_stats:
+    observation.images.agentview_image:
+      mean:
+      - - - 0.485
+      - - - 0.456
+      - - - 0.406
+      std:
+      - - - 0.229
+      - - - 0.224
+      - - - 0.225
+  env_package: gym_robomimic
+  env_name: can-v0
+  env_kwargs:
+    max_episode_steps: 200
+  fps: 20
+  image_keys:
+  - observation.images.agentview_image
+  state_key: observation.state
+  action_key: action
+  state_dim: 43
+  action_dim: 7
+policy:
+  name: vita
+  runner: policy_trainer
+  action_horizon: 8
+  pred_horizon: 16
+  obs_horizon: 1
+  observer:
+    name: resnet18
+    tokenize: false
+  vita:
+    decode_flow_latents: true
+    consistency_weight: 1.0
+    enc_contrastive_weight: 0.0
+    flow_contrastive_weight: 0.0
+    latent_dim: 512
+  flow_matcher:
+    name: exact
+    sigma: 0.0
+    num_sampling_steps: 6
+  flow_net:
+    name: simple_flow_net
+    hidden_dim: 512
+    num_layers: 4
+    mlp_ratio: 4
+    dropout: 0.0
+  obs_ae:
+    recon_weight: 0.0
+    hidden_dim: 512
+    num_layers: 1
+  action_ae:
+    kl_weight: 0.0
+    use_variational: false
+    enc_recon_weight: 0.5
+    flow_recon_weight: 0.5
+    recon_loss_type: l1
+    freeze_encoder: false
+    freeze_decoder: false
+    net:
+      encoder_type: cnn
+      decoder_type: simple
+      enc_hidden_dim: 512
+      dec_hidden_dim: 512
+      latent_dim: ${policy.vita.latent_dim}
+      num_heads: 8
+      mlp_ratio: 4
+      dropout: 0.0
+      num_layers: 4
+  use_instruction: true
+  instruction_conditioning:
+    enabled: true
+    embedding_dim: 128
+    modulation_type: film
+    num_instructions: 8
+    use_task_id: true
+  task_id: 6
+
+2026-05-30 23:25:05 - flare.policies.vita.vita_policy - INFO - Using 1D vision features.
+2026-05-30 23:25:05 - flare.policies.vita.vita_policy - INFO - InstructionEmbedder enabled: embedding_dim=128, num_tasks=8
+2026-05-30 23:25:05 - flare.policies.vita.vita_policy - INFO - Using cnn encoder and simple decoder for action autoencoder.
+2026-05-30 23:25:05 - flare.policies.vita.vita_policy - INFO - Using MLP for flow velocity prediction.
+2026-05-30 23:25:05 - __main__ - INFO - Number of parameters: 30.95M | Trainable params: 30.95M
+2026-05-30 23:25:05 - flare.utils.dataset_utils - INFO - Creating dataset with repo_id=iantc104/robomimic_sim_can and root=/opt/data/lmx/VLA/VITA/gym-av-aloha/outputs/iantc104/robomimic_sim_can
+2026-05-30 23:25:05 - flare.utils.dataset_utils - INFO - Delta timestamps:
+{   'action': [   0.0,
+                  0.05,
+                  0.1,
+                  0.15,
+                  0.2,
+                  0.25,
+                  0.3,
+                  0.35,
+                  0.4,
+                  0.45,
+                  0.5,
+                  0.55,
+                  0.6,
+                  0.65,
+                  0.7,
+                  0.75],
+    'observation.images.agentview_image': [0.0],
+    'observation.state': [0.0]}
+2026-05-30 23:25:13 - flare.utils.dataset_utils - INFO - Creating dataset with repo_id=iantc104/robomimic_sim_can and root=/opt/data/lmx/VLA/VITA/gym-av-aloha/outputs/iantc104/robomimic_sim_can
+2026-05-30 23:25:13 - flare.utils.dataset_utils - INFO - Delta timestamps:
+{   'action': [   0.0,
+                  0.05,
+                  0.1,
+                  0.15,
+                  0.2,
+                  0.25,
+                  0.3,
+                  0.35,
+                  0.4,
+                  0.45,
+                  0.5,
+                  0.55,
+                  0.6,
+                  0.65,
+                  0.7,
+                  0.75],
+    'observation.images.agentview_image': [0.0],
+    'observation.state': [0.0]}
+2026-05-30 23:25:20 - __main__ - INFO - Train: 22192 frames | 191 episodes | 160 batches
+2026-05-30 23:25:20 - __main__ - INFO - Val: 22192 frames | 191 episodes | 1 batches
+2026-05-30 23:25:21 - flare.runners.policy_trainer - INFO - Starting training from step 0 to 10000
+2026-05-30 23:25:58 - flare.runners.policy_trainer - INFO - step:100 smpl:13K ep:110 epch:0.58 loss:2.042 grad_norm:8.530 lr:1.0e-05 update_s:0.331 data_s:0.037
+2026-05-30 23:26:34 - flare.runners.policy_trainer - INFO - step:200 smpl:26K ep:220 epch:1.15 loss:0.642 grad_norm:5.076 lr:3.0e-05 update_s:0.323 data_s:0.036
+2026-05-30 23:27:06 - flare.runners.policy_trainer - INFO - step:300 smpl:38K ep:330 epch:1.73 loss:0.456 grad_norm:2.771 lr:5.0e-05 update_s:0.321 data_s:0.001
+2026-05-30 23:27:42 - flare.runners.policy_trainer - INFO - step:400 smpl:51K ep:441 epch:2.31 loss:0.349 grad_norm:1.835 lr:7.0e-05 update_s:0.326 data_s:0.034
+2026-05-30 23:28:17 - flare.runners.policy_trainer - INFO - step:500 smpl:64K ep:551 epch:2.88 loss:0.320 grad_norm:1.824 lr:9.0e-05 update_s:0.319 data_s:0.033
+2026-05-30 23:28:17 - flare.runners.policy_trainer - INFO - Offline validation at step 500
+2026-05-30 23:28:24 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.3569936454296112, 'flow_loss': 0.010585512965917587, 'consistency_loss': 0.010620986111462116, 'flow_action_recon_loss': 0.4980391561985016, 'enc_action_recon_loss': 0.17353515326976776, 'action_mse': 0.08024216443300247, 'time_per_chunk_ms': 0.5916950147072173, 'time_per_action_ms': 0.00037354483251718265, 'chunks_per_sec': 1690.0598706156418}
+2026-05-30 23:28:56 - flare.runners.policy_trainer - INFO - step:600 smpl:77K ep:661 epch:3.46 loss:0.295 grad_norm:1.560 lr:1.0e-04 update_s:0.321 data_s:0.001
+2026-05-30 23:29:32 - flare.runners.policy_trainer - INFO - step:700 smpl:90K ep:771 epch:4.04 loss:0.277 grad_norm:1.438 lr:1.0e-04 update_s:0.321 data_s:0.037
+2026-05-30 23:30:04 - flare.runners.policy_trainer - INFO - step:800 smpl:102K ep:881 epch:4.61 loss:0.260 grad_norm:1.095 lr:1.0e-04 update_s:0.317 data_s:0.001
+2026-05-30 23:30:40 - flare.runners.policy_trainer - INFO - step:900 smpl:115K ep:991 epch:5.19 loss:0.247 grad_norm:1.159 lr:1.0e-04 update_s:0.322 data_s:0.037
+2026-05-30 23:31:15 - flare.runners.policy_trainer - INFO - step:1K smpl:128K ep:1K epch:5.77 loss:0.238 grad_norm:1.192 lr:9.9e-05 update_s:0.319 data_s:0.035
+2026-05-30 23:31:15 - flare.runners.policy_trainer - INFO - Offline validation at step 1000
+2026-05-30 23:31:22 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.33041301369667053, 'flow_loss': 0.006839699111878872, 'consistency_loss': 0.006706841289997101, 'flow_action_recon_loss': 0.4986746609210968, 'enc_action_recon_loss': 0.13505826890468597, 'action_mse': 0.08991742134094238, 'time_per_chunk_ms': 0.5912522825346601, 'time_per_action_ms': 0.0003732653298829925, 'chunks_per_sec': 1691.3253944882294}
+2026-05-30 23:31:55 - flare.runners.policy_trainer - INFO - step:1K smpl:141K ep:1K epch:6.34 loss:0.231 grad_norm:1.269 lr:9.9e-05 update_s:0.325 data_s:0.001
+2026-05-30 23:32:30 - flare.runners.policy_trainer - INFO - step:1K smpl:154K ep:1K epch:6.92 loss:0.224 grad_norm:1.213 lr:9.9e-05 update_s:0.315 data_s:0.040
+2026-05-30 23:33:05 - flare.runners.policy_trainer - INFO - step:1K smpl:166K ep:1K epch:7.50 loss:0.218 grad_norm:1.260 lr:9.8e-05 update_s:0.311 data_s:0.034
+2026-05-30 23:33:37 - flare.runners.policy_trainer - INFO - step:1K smpl:179K ep:2K epch:8.07 loss:0.214 grad_norm:1.340 lr:9.8e-05 update_s:0.317 data_s:0.001
+2026-05-30 23:34:12 - flare.runners.policy_trainer - INFO - step:2K smpl:192K ep:2K epch:8.65 loss:0.206 grad_norm:1.182 lr:9.8e-05 update_s:0.314 data_s:0.031
+2026-05-30 23:34:12 - flare.runners.policy_trainer - INFO - Offline validation at step 1500
+2026-05-30 23:34:18 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.29999950528144836, 'flow_loss': 0.005961861461400986, 'consistency_loss': 0.005771930795162916, 'flow_action_recon_loss': 0.4627251923084259, 'enc_action_recon_loss': 0.11380623281002045, 'action_mse': 0.09440280497074127, 'time_per_chunk_ms': 0.5912194545898173, 'time_per_action_ms': 0.0003732446051703392, 'chunks_per_sec': 1691.4193067171495}
+2026-05-30 23:34:49 - flare.runners.policy_trainer - INFO - step:2K smpl:205K ep:2K epch:9.23 loss:0.205 grad_norm:1.214 lr:9.7e-05 update_s:0.317 data_s:0.001
+2026-05-30 23:35:26 - flare.runners.policy_trainer - INFO - step:2K smpl:218K ep:2K epch:9.81 loss:0.200 grad_norm:1.261 lr:9.6e-05 update_s:0.328 data_s:0.038
+2026-05-30 23:36:01 - flare.runners.policy_trainer - INFO - step:2K smpl:230K ep:2K epch:10.38 loss:0.198 grad_norm:1.242 lr:9.6e-05 update_s:0.316 data_s:0.032
+2026-05-30 23:36:33 - flare.runners.policy_trainer - INFO - step:2K smpl:243K ep:2K epch:10.96 loss:0.195 grad_norm:1.251 lr:9.5e-05 update_s:0.316 data_s:0.003
+2026-05-30 23:37:08 - flare.runners.policy_trainer - INFO - step:2K smpl:256K ep:2K epch:11.54 loss:0.192 grad_norm:1.255 lr:9.4e-05 update_s:0.313 data_s:0.036
+2026-05-30 23:37:08 - flare.runners.policy_trainer - INFO - Offline validation at step 2000
+2026-05-30 23:37:15 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.29451441764831543, 'flow_loss': 0.005496960133314133, 'consistency_loss': 0.005046747159212828, 'flow_action_recon_loss': 0.46646273136138916, 'enc_action_recon_loss': 0.10147867351770401, 'action_mse': 0.07922615110874176, 'time_per_chunk_ms': 0.5923517429354516, 'time_per_action_ms': 0.00037395943367137094, 'chunks_per_sec': 1688.186135900287}
+2026-05-30 23:37:15 - flare.runners.policy_trainer - INFO - Saved checkpoint to /opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000002000
+2026-05-30 23:37:50 - flare.runners.policy_trainer - INFO - step:2K smpl:269K ep:2K epch:12.11 loss:0.189 grad_norm:1.169 lr:9.4e-05 update_s:0.317 data_s:0.033
+2026-05-30 23:38:23 - flare.runners.policy_trainer - INFO - step:2K smpl:282K ep:2K epch:12.69 loss:0.185 grad_norm:1.114 lr:9.3e-05 update_s:0.322 data_s:0.001
+2026-05-30 23:38:57 - flare.runners.policy_trainer - INFO - step:2K smpl:294K ep:3K epch:13.27 loss:0.183 grad_norm:1.176 lr:9.2e-05 update_s:0.312 data_s:0.035
+2026-05-30 23:39:29 - flare.runners.policy_trainer - INFO - step:2K smpl:307K ep:3K epch:13.84 loss:0.181 grad_norm:1.227 lr:9.1e-05 update_s:0.317 data_s:0.001
+2026-05-30 23:40:05 - flare.runners.policy_trainer - INFO - step:2K smpl:320K ep:3K epch:14.42 loss:0.176 grad_norm:1.236 lr:9.0e-05 update_s:0.319 data_s:0.038
+2026-05-30 23:40:05 - flare.runners.policy_trainer - INFO - Offline validation at step 2500
+2026-05-30 23:40:11 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.2901983857154846, 'flow_loss': 0.0054004299454391, 'consistency_loss': 0.004823931492865086, 'flow_action_recon_loss': 0.4592638313770294, 'enc_action_recon_loss': 0.10068421810865402, 'action_mse': 0.06609364598989487, 'time_per_chunk_ms': 0.5922565551832167, 'time_per_action_ms': 0.0003738993403934449, 'chunks_per_sec': 1688.457461970423}
+2026-05-30 23:40:46 - flare.runners.policy_trainer - INFO - step:3K smpl:333K ep:3K epch:15.00 loss:0.173 grad_norm:1.206 lr:8.9e-05 update_s:0.316 data_s:0.033
+2026-05-30 23:41:18 - flare.runners.policy_trainer - INFO - step:3K smpl:346K ep:3K epch:15.57 loss:0.171 grad_norm:1.250 lr:8.8e-05 update_s:0.320 data_s:0.001
+2026-05-30 23:41:54 - flare.runners.policy_trainer - INFO - step:3K smpl:358K ep:3K epch:16.15 loss:0.166 grad_norm:1.272 lr:8.7e-05 update_s:0.319 data_s:0.038
+2026-05-30 23:42:30 - flare.runners.policy_trainer - INFO - step:3K smpl:371K ep:3K epch:16.73 loss:0.164 grad_norm:1.240 lr:8.6e-05 update_s:0.322 data_s:0.034
+2026-05-30 23:43:02 - flare.runners.policy_trainer - INFO - step:3K smpl:384K ep:3K epch:17.30 loss:0.160 grad_norm:1.317 lr:8.4e-05 update_s:0.323 data_s:0.001
+2026-05-30 23:43:02 - flare.runners.policy_trainer - INFO - Offline validation at step 3000
+2026-05-30 23:43:09 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.28405478596687317, 'flow_loss': 0.005241012200713158, 'consistency_loss': 0.00458643538877368, 'flow_action_recon_loss': 0.4548434615135193, 'enc_action_recon_loss': 0.0936112031340599, 'action_mse': 0.06647519022226334, 'time_per_chunk_ms': 0.5917456471408257, 'time_per_action_ms': 0.00037357679743738997, 'chunks_per_sec': 1689.9152614501895}
+2026-05-30 23:43:44 - flare.runners.policy_trainer - INFO - step:3K smpl:397K ep:3K epch:17.88 loss:0.158 grad_norm:1.287 lr:8.3e-05 update_s:0.319 data_s:0.034
+2026-05-30 23:44:16 - flare.runners.policy_trainer - INFO - step:3K smpl:410K ep:4K epch:18.46 loss:0.154 grad_norm:1.280 lr:8.2e-05 update_s:0.322 data_s:0.001
+2026-05-30 23:44:53 - flare.runners.policy_trainer - INFO - step:3K smpl:422K ep:4K epch:19.03 loss:0.152 grad_norm:1.293 lr:8.1e-05 update_s:0.324 data_s:0.037
+2026-05-30 23:45:28 - flare.runners.policy_trainer - INFO - step:3K smpl:435K ep:4K epch:19.61 loss:0.149 grad_norm:1.280 lr:7.9e-05 update_s:0.316 data_s:0.031
+2026-05-30 23:46:00 - flare.runners.policy_trainer - INFO - step:4K smpl:448K ep:4K epch:20.19 loss:0.147 grad_norm:1.328 lr:7.8e-05 update_s:0.320 data_s:0.003
+2026-05-30 23:46:00 - flare.runners.policy_trainer - INFO - Offline validation at step 3500
+2026-05-30 23:46:07 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.274883508682251, 'flow_loss': 0.005143903661519289, 'consistency_loss': 0.004363556858152151, 'flow_action_recon_loss': 0.44303086400032043, 'enc_action_recon_loss': 0.08772120624780655, 'action_mse': 0.06428009271621704, 'time_per_chunk_ms': 0.5909068277105689, 'time_per_action_ms': 0.00037304723971626826, 'chunks_per_sec': 1692.3141739188168}
+2026-05-30 23:46:42 - flare.runners.policy_trainer - INFO - step:4K smpl:461K ep:4K epch:20.76 loss:0.144 grad_norm:1.251 lr:7.7e-05 update_s:0.320 data_s:0.037
+2026-05-30 23:47:18 - flare.runners.policy_trainer - INFO - step:4K smpl:474K ep:4K epch:21.34 loss:0.143 grad_norm:1.336 lr:7.5e-05 update_s:0.322 data_s:0.030
+2026-05-30 23:47:50 - flare.runners.policy_trainer - INFO - step:4K smpl:486K ep:4K epch:21.92 loss:0.141 grad_norm:1.178 lr:7.4e-05 update_s:0.324 data_s:0.001
+2026-05-30 23:48:26 - flare.runners.policy_trainer - INFO - step:4K smpl:499K ep:4K epch:22.49 loss:0.137 grad_norm:1.234 lr:7.2e-05 update_s:0.319 data_s:0.039
+2026-05-30 23:48:58 - flare.runners.policy_trainer - INFO - step:4K smpl:512K ep:4K epch:23.07 loss:0.137 grad_norm:1.266 lr:7.1e-05 update_s:0.316 data_s:0.005
+2026-05-30 23:48:58 - flare.runners.policy_trainer - INFO - Offline validation at step 4000
+2026-05-30 23:49:05 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27695709466934204, 'flow_loss': 0.004848961718380451, 'consistency_loss': 0.004231918137520552, 'flow_action_recon_loss': 0.4474758207798004, 'enc_action_recon_loss': 0.08827660977840424, 'action_mse': 0.06721945852041245, 'time_per_chunk_ms': 0.5909635807679157, 'time_per_action_ms': 0.00037308306866661343, 'chunks_per_sec': 1692.1516528997781}
+2026-05-30 23:49:05 - flare.runners.policy_trainer - INFO - Saved checkpoint to /opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000004000
+2026-05-30 23:49:42 - flare.runners.policy_trainer - INFO - step:4K smpl:525K ep:5K epch:23.65 loss:0.133 grad_norm:1.287 lr:6.9e-05 update_s:0.323 data_s:0.039
+2026-05-30 23:50:17 - flare.runners.policy_trainer - INFO - step:4K smpl:538K ep:5K epch:24.22 loss:0.132 grad_norm:1.299 lr:6.8e-05 update_s:0.309 data_s:0.042
+2026-05-30 23:50:49 - flare.runners.policy_trainer - INFO - step:4K smpl:550K ep:5K epch:24.80 loss:0.131 grad_norm:1.250 lr:6.6e-05 update_s:0.316 data_s:0.004
+2026-05-30 23:51:25 - flare.runners.policy_trainer - INFO - step:4K smpl:563K ep:5K epch:25.38 loss:0.129 grad_norm:1.209 lr:6.5e-05 update_s:0.319 data_s:0.038
+2026-05-30 23:52:00 - flare.runners.policy_trainer - INFO - step:4K smpl:576K ep:5K epch:25.96 loss:0.128 grad_norm:1.262 lr:6.3e-05 update_s:0.317 data_s:0.037
+2026-05-30 23:52:00 - flare.runners.policy_trainer - INFO - Offline validation at step 4500
+2026-05-30 23:52:07 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.2736102342605591, 'flow_loss': 0.004264424555003643, 'consistency_loss': 0.0038648536428809166, 'flow_action_recon_loss': 0.44508984684944153, 'enc_action_recon_loss': 0.08587208390235901, 'action_mse': 0.06414102762937546, 'time_per_chunk_ms': 0.5317930757736016, 'time_per_action_ms': 0.00033572795187727375, 'chunks_per_sec': 1880.430651612558}
+2026-05-30 23:52:39 - flare.runners.policy_trainer - INFO - step:5K smpl:589K ep:5K epch:26.53 loss:0.126 grad_norm:1.245 lr:6.1e-05 update_s:0.320 data_s:0.003
+2026-05-30 23:53:16 - flare.runners.policy_trainer - INFO - step:5K smpl:602K ep:5K epch:27.11 loss:0.125 grad_norm:1.223 lr:6.0e-05 update_s:0.326 data_s:0.037
+2026-05-30 23:53:48 - flare.runners.policy_trainer - INFO - step:5K smpl:614K ep:5K epch:27.69 loss:0.124 grad_norm:1.170 lr:5.8e-05 update_s:0.315 data_s:0.004
+2026-05-30 23:54:23 - flare.runners.policy_trainer - INFO - step:5K smpl:627K ep:5K epch:28.26 loss:0.121 grad_norm:1.178 lr:5.7e-05 update_s:0.321 data_s:0.031
+2026-05-30 23:54:59 - flare.runners.policy_trainer - INFO - step:5K smpl:640K ep:6K epch:28.84 loss:0.121 grad_norm:1.212 lr:5.5e-05 update_s:0.321 data_s:0.038
+2026-05-30 23:54:59 - flare.runners.policy_trainer - INFO - Offline validation at step 5000
+2026-05-30 23:55:05 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.272627592086792, 'flow_loss': 0.004026524256914854, 'consistency_loss': 0.0036350374575704336, 'flow_action_recon_loss': 0.4427247941493988, 'enc_action_recon_loss': 0.08720723539590836, 'action_mse': 0.06429688632488251, 'time_per_chunk_ms': 0.5918911463025995, 'time_per_action_ms': 0.0003736686529688128, 'chunks_per_sec': 1689.4998451096244}
+2026-05-30 23:55:37 - flare.runners.policy_trainer - INFO - step:5K smpl:653K ep:6K epch:29.42 loss:0.119 grad_norm:1.287 lr:5.3e-05 update_s:0.319 data_s:0.001
+2026-05-30 23:56:12 - flare.runners.policy_trainer - INFO - step:5K smpl:666K ep:6K epch:29.99 loss:0.118 grad_norm:1.210 lr:5.2e-05 update_s:0.306 data_s:0.037
+2026-05-30 23:56:48 - flare.runners.policy_trainer - INFO - step:5K smpl:678K ep:6K epch:30.57 loss:0.117 grad_norm:1.189 lr:5.0e-05 update_s:0.323 data_s:0.037
+2026-05-30 23:57:20 - flare.runners.policy_trainer - INFO - step:5K smpl:691K ep:6K epch:31.15 loss:0.116 grad_norm:1.239 lr:4.8e-05 update_s:0.321 data_s:0.001
+2026-05-30 23:57:56 - flare.runners.policy_trainer - INFO - step:6K smpl:704K ep:6K epch:31.72 loss:0.115 grad_norm:1.190 lr:4.7e-05 update_s:0.322 data_s:0.039
+2026-05-30 23:57:56 - flare.runners.policy_trainer - INFO - Offline validation at step 5500
+2026-05-30 23:58:02 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27454453706741333, 'flow_loss': 0.003868356579914689, 'consistency_loss': 0.003436368890106678, 'flow_action_recon_loss': 0.4492553770542145, 'enc_action_recon_loss': 0.08522424846887589, 'action_mse': 0.06653663516044617, 'time_per_chunk_ms': 0.591866196970446, 'time_per_action_ms': 0.0003736529021278068, 'chunks_per_sec': 1689.5710637279958}
+2026-05-30 23:58:35 - flare.runners.policy_trainer - INFO - step:6K smpl:717K ep:6K epch:32.30 loss:0.115 grad_norm:1.193 lr:4.5e-05 update_s:0.320 data_s:0.003
+2026-05-30 23:59:10 - flare.runners.policy_trainer - INFO - step:6K smpl:730K ep:6K epch:32.88 loss:0.113 grad_norm:1.175 lr:4.3e-05 update_s:0.321 data_s:0.037
+2026-05-30 23:59:46 - flare.runners.policy_trainer - INFO - step:6K smpl:742K ep:6K epch:33.45 loss:0.113 grad_norm:1.124 lr:4.2e-05 update_s:0.320 data_s:0.032
+2026-05-31 00:00:18 - flare.runners.policy_trainer - INFO - step:6K smpl:755K ep:6K epch:34.03 loss:0.111 grad_norm:1.163 lr:4.0e-05 update_s:0.323 data_s:0.001
+2026-05-31 00:00:54 - flare.runners.policy_trainer - INFO - step:6K smpl:768K ep:7K epch:34.61 loss:0.111 grad_norm:1.145 lr:3.9e-05 update_s:0.315 data_s:0.035
+2026-05-31 00:00:54 - flare.runners.policy_trainer - INFO - Offline validation at step 6000
+2026-05-31 00:00:59 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27343523502349854, 'flow_loss': 0.0036444077268242836, 'consistency_loss': 0.0032907151617109776, 'flow_action_recon_loss': 0.44523051381111145, 'enc_action_recon_loss': 0.08776974678039551, 'action_mse': 0.06263982504606247, 'time_per_chunk_ms': 0.5872090913900974, 'time_per_action_ms': 0.00037071281022102106, 'chunks_per_sec': 1702.9709087655724}
+2026-05-31 00:01:00 - flare.runners.policy_trainer - INFO - Saved checkpoint to /opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000006000
+2026-05-31 00:01:35 - flare.runners.policy_trainer - INFO - step:6K smpl:781K ep:7K epch:35.18 loss:0.109 grad_norm:1.227 lr:3.7e-05 update_s:0.315 data_s:0.038
+2026-05-31 00:02:07 - flare.runners.policy_trainer - INFO - step:6K smpl:794K ep:7K epch:35.76 loss:0.109 grad_norm:1.112 lr:3.5e-05 update_s:0.315 data_s:0.001
+2026-05-31 00:02:43 - flare.runners.policy_trainer - INFO - step:6K smpl:806K ep:7K epch:36.34 loss:0.108 grad_norm:1.083 lr:3.4e-05 update_s:0.320 data_s:0.031
+2026-05-31 00:03:15 - flare.runners.policy_trainer - INFO - step:6K smpl:819K ep:7K epch:36.91 loss:0.108 grad_norm:1.060 lr:3.2e-05 update_s:0.322 data_s:0.001
+2026-05-31 00:03:50 - flare.runners.policy_trainer - INFO - step:6K smpl:832K ep:7K epch:37.49 loss:0.106 grad_norm:1.028 lr:3.1e-05 update_s:0.315 data_s:0.030
+2026-05-31 00:03:50 - flare.runners.policy_trainer - INFO - Offline validation at step 6500
+2026-05-31 00:03:56 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27405107021331787, 'flow_loss': 0.0035266424529254436, 'consistency_loss': 0.0031516000162810087, 'flow_action_recon_loss': 0.4484145939350128, 'enc_action_recon_loss': 0.08633104711771011, 'action_mse': 0.06284082680940628, 'time_per_chunk_ms': 0.5929092935408757, 'time_per_action_ms': 0.0003743114226899468, 'chunks_per_sec': 1686.5986262889624}
+2026-05-31 00:04:31 - flare.runners.policy_trainer - INFO - step:7K smpl:845K ep:7K epch:38.07 loss:0.106 grad_norm:1.011 lr:2.9e-05 update_s:0.321 data_s:0.029
+2026-05-31 00:05:04 - flare.runners.policy_trainer - INFO - step:7K smpl:858K ep:7K epch:38.64 loss:0.105 grad_norm:1.037 lr:2.8e-05 update_s:0.323 data_s:0.001
+2026-05-31 00:05:40 - flare.runners.policy_trainer - INFO - step:7K smpl:870K ep:7K epch:39.22 loss:0.105 grad_norm:1.016 lr:2.6e-05 update_s:0.323 data_s:0.036
+2026-05-31 00:06:16 - flare.runners.policy_trainer - INFO - step:7K smpl:883K ep:8K epch:39.80 loss:0.104 grad_norm:1.027 lr:2.5e-05 update_s:0.319 data_s:0.036
+2026-05-31 00:06:48 - flare.runners.policy_trainer - INFO - step:7K smpl:896K ep:8K epch:40.37 loss:0.103 grad_norm:0.967 lr:2.3e-05 update_s:0.319 data_s:0.001
+2026-05-31 00:06:48 - flare.runners.policy_trainer - INFO - Offline validation at step 7000
+2026-05-31 00:06:54 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27430233359336853, 'flow_loss': 0.0031981070060282946, 'consistency_loss': 0.0030468683689832687, 'flow_action_recon_loss': 0.4493258595466614, 'enc_action_recon_loss': 0.08678888529539108, 'action_mse': 0.0633888840675354, 'time_per_chunk_ms': 0.5929164395601761, 'time_per_action_ms': 0.0003743159340657678, 'chunks_per_sec': 1686.5782988607932}
+2026-05-31 00:07:30 - flare.runners.policy_trainer - INFO - step:7K smpl:909K ep:8K epch:40.95 loss:0.103 grad_norm:0.975 lr:2.2e-05 update_s:0.317 data_s:0.037
+2026-05-31 00:08:02 - flare.runners.policy_trainer - INFO - step:7K smpl:922K ep:8K epch:41.53 loss:0.102 grad_norm:0.994 lr:2.1e-05 update_s:0.319 data_s:0.001
+2026-05-31 00:08:37 - flare.runners.policy_trainer - INFO - step:7K smpl:934K ep:8K epch:42.11 loss:0.101 grad_norm:0.964 lr:1.9e-05 update_s:0.315 data_s:0.039
+2026-05-31 00:09:13 - flare.runners.policy_trainer - INFO - step:7K smpl:947K ep:8K epch:42.68 loss:0.101 grad_norm:0.965 lr:1.8e-05 update_s:0.321 data_s:0.039
+2026-05-31 00:09:46 - flare.runners.policy_trainer - INFO - step:8K smpl:960K ep:8K epch:43.26 loss:0.101 grad_norm:0.930 lr:1.7e-05 update_s:0.322 data_s:0.001
+2026-05-31 00:09:46 - flare.runners.policy_trainer - INFO - Offline validation at step 7500
+2026-05-31 00:09:52 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27485519647598267, 'flow_loss': 0.0031260119285434484, 'consistency_loss': 0.0029119260143488646, 'flow_action_recon_loss': 0.4518982172012329, 'enc_action_recon_loss': 0.08573632687330246, 'action_mse': 0.06122273579239845, 'time_per_chunk_ms': 0.5416137171024927, 'time_per_action_ms': 0.00034192785170611916, 'chunks_per_sec': 1846.3343309504182}
+2026-05-31 00:10:28 - flare.runners.policy_trainer - INFO - step:8K smpl:973K ep:8K epch:43.84 loss:0.099 grad_norm:0.871 lr:1.6e-05 update_s:0.322 data_s:0.033
+2026-05-31 00:11:04 - flare.runners.policy_trainer - INFO - step:8K smpl:986K ep:8K epch:44.41 loss:0.100 grad_norm:0.928 lr:1.4e-05 update_s:0.320 data_s:0.038
+2026-05-31 00:11:36 - flare.runners.policy_trainer - INFO - step:8K smpl:998K ep:9K epch:44.99 loss:0.099 grad_norm:0.857 lr:1.3e-05 update_s:0.324 data_s:0.001
+2026-05-31 00:12:12 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:45.57 loss:0.099 grad_norm:0.833 lr:1.2e-05 update_s:0.326 data_s:0.032
+2026-05-31 00:12:44 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:46.14 loss:0.098 grad_norm:0.860 lr:1.1e-05 update_s:0.320 data_s:0.001
+2026-05-31 00:12:44 - flare.runners.policy_trainer - INFO - Offline validation at step 8000
+2026-05-31 00:12:50 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.2737525999546051, 'flow_loss': 0.0030704005621373653, 'consistency_loss': 0.0028688188176602125, 'flow_action_recon_loss': 0.4494742453098297, 'enc_action_recon_loss': 0.08615250885486603, 'action_mse': 0.06073932722210884, 'time_per_chunk_ms': 0.5920755810979189, 'time_per_action_ms': 0.000373785089076969, 'chunks_per_sec': 1688.9735566287736}
+2026-05-31 00:12:51 - flare.runners.policy_trainer - INFO - Saved checkpoint to /opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000008000
+2026-05-31 00:13:28 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:46.72 loss:0.098 grad_norm:0.811 lr:1.0e-05 update_s:0.327 data_s:0.036
+2026-05-31 00:14:03 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:47.30 loss:0.098 grad_norm:0.778 lr:9.1e-06 update_s:0.323 data_s:0.032
+2026-05-31 00:14:35 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:47.87 loss:0.097 grad_norm:0.737 lr:8.1e-06 update_s:0.319 data_s:0.001
+2026-05-31 00:15:11 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:48.45 loss:0.097 grad_norm:0.744 lr:7.3e-06 update_s:0.317 data_s:0.039
+2026-05-31 00:15:47 - flare.runners.policy_trainer - INFO - step:8K smpl:1M ep:9K epch:49.03 loss:0.097 grad_norm:0.694 lr:6.4e-06 update_s:0.324 data_s:0.031
+2026-05-31 00:15:47 - flare.runners.policy_trainer - INFO - Offline validation at step 8500
+2026-05-31 00:15:53 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27511703968048096, 'flow_loss': 0.0030860193073749542, 'consistency_loss': 0.002826207783073187, 'flow_action_recon_loss': 0.4516547918319702, 'enc_action_recon_loss': 0.08675481379032135, 'action_mse': 0.06086980924010277, 'time_per_chunk_ms': 0.5969054140903131, 'time_per_action_ms': 0.00037683422606711684, 'chunks_per_sec': 1675.307303962061}
+2026-05-31 00:16:25 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:9K epch:49.60 loss:0.096 grad_norm:0.704 lr:5.6e-06 update_s:0.315 data_s:0.001
+2026-05-31 00:17:01 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:50.18 loss:0.096 grad_norm:0.707 lr:4.9e-06 update_s:0.321 data_s:0.036
+2026-05-31 00:17:33 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:50.76 loss:0.096 grad_norm:0.661 lr:4.2e-06 update_s:0.317 data_s:0.003
+2026-05-31 00:18:09 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:51.33 loss:0.096 grad_norm:0.663 lr:3.6e-06 update_s:0.319 data_s:0.045
+2026-05-31 00:18:45 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:51.91 loss:0.095 grad_norm:0.629 lr:3.0e-06 update_s:0.315 data_s:0.039
+2026-05-31 00:18:45 - flare.runners.policy_trainer - INFO - Offline validation at step 9000
+2026-05-31 00:18:51 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.27512991428375244, 'flow_loss': 0.003102103481069207, 'consistency_loss': 0.002800624119117856, 'flow_action_recon_loss': 0.4513854682445526, 'enc_action_recon_loss': 0.08706889301538467, 'action_mse': 0.06053650379180908, 'time_per_chunk_ms': 0.5914145102254068, 'time_per_action_ms': 0.0003733677463544235, 'chunks_per_sec': 1690.8614562379746}
+2026-05-31 00:19:23 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:52.49 loss:0.096 grad_norm:0.613 lr:2.4e-06 update_s:0.315 data_s:0.003
+2026-05-31 00:19:58 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:53.06 loss:0.095 grad_norm:0.594 lr:2.0e-06 update_s:0.313 data_s:0.041
+2026-05-31 00:20:34 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:53.64 loss:0.095 grad_norm:0.591 lr:1.5e-06 update_s:0.319 data_s:0.036
+2026-05-31 00:21:06 - flare.runners.policy_trainer - INFO - step:9K smpl:1M ep:10K epch:54.22 loss:0.095 grad_norm:0.569 lr:1.2e-06 update_s:0.315 data_s:0.001
+2026-05-31 00:21:41 - flare.runners.policy_trainer - INFO - step:10K smpl:1M ep:10K epch:54.79 loss:0.095 grad_norm:0.561 lr:8.3e-07 update_s:0.314 data_s:0.035
+2026-05-31 00:21:41 - flare.runners.policy_trainer - INFO - Offline validation at step 9500
+2026-05-31 00:21:47 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.2742735743522644, 'flow_loss': 0.00310742249712348, 'consistency_loss': 0.0027711933944374323, 'flow_action_recon_loss': 0.44981738924980164, 'enc_action_recon_loss': 0.08697255700826645, 'action_mse': 0.06041717901825905, 'time_per_chunk_ms': 0.5912311913708996, 'time_per_action_ms': 0.00037325201475435586, 'chunks_per_sec': 1691.3857296352717}
+2026-05-31 00:22:18 - flare.runners.policy_trainer - INFO - step:10K smpl:1M ep:11K epch:55.37 loss:0.095 grad_norm:0.547 lr:5.5e-07 update_s:0.313 data_s:0.003
+2026-05-31 00:22:54 - flare.runners.policy_trainer - INFO - step:10K smpl:1M ep:11K epch:55.95 loss:0.096 grad_norm:0.540 lr:3.4e-07 update_s:0.320 data_s:0.038
+2026-05-31 00:23:29 - flare.runners.policy_trainer - INFO - step:10K smpl:1M ep:11K epch:56.52 loss:0.094 grad_norm:0.528 lr:1.7e-07 update_s:0.311 data_s:0.037
+2026-05-31 00:24:01 - flare.runners.policy_trainer - INFO - step:10K smpl:1M ep:11K epch:57.10 loss:0.095 grad_norm:0.527 lr:6.3e-08 update_s:0.320 data_s:0.001
+2026-05-31 00:24:37 - flare.runners.policy_trainer - INFO - step:10K smpl:1M ep:11K epch:57.68 loss:0.095 grad_norm:0.514 lr:9.0e-09 update_s:0.311 data_s:0.044
+2026-05-31 00:24:37 - flare.runners.policy_trainer - INFO - Offline validation at step 10000
+2026-05-31 00:24:43 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.2745029330253601, 'flow_loss': 0.0030866735614836216, 'consistency_loss': 0.0027766977436840534, 'flow_action_recon_loss': 0.45027264952659607, 'enc_action_recon_loss': 0.08700649440288544, 'action_mse': 0.06091254577040672, 'time_per_chunk_ms': 0.5775998885075402, 'time_per_action_ms': 0.0003646463942598107, 'chunks_per_sec': 1731.3022732464494}
+2026-05-31 00:24:44 - flare.runners.policy_trainer - INFO - Saved checkpoint to /opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000010000
+2026-05-31 00:24:45 - __main__ - INFO - Training completed!
+icy_trainer - INFO - step:10K smpl:1M ep:11K epch:57.68 loss:0.095 grad_norm:0.514 lr:9.0e-09 update_s:0.311 data_s:0.044
+2026-05-31 00:24:37 - flare.runners.policy_trainer - INFO - Offline validation at step 10000
+2026-05-31 00:24:43 - flare.runners.policy_trainer - INFO - Validation metrics: {'loss': 0.2745029330253601, 'flow_loss': 0.0030866735614836216, 'consistency_loss': 0.0027766977436840534, 'flow_action_recon_loss': 0.45027264952659607, 'enc_action_recon_loss': 0.08700649440288544, 'action_mse': 0.06091254577040672, 'time_per_chunk_ms': 0.5775998885075402, 'time_per_action_ms': 0.0003646463942598107, 'chunks_per_sec': 1731.3022732464494}
+2026-05-31 00:24:44 - flare.runners.policy_trainer - INFO - Saved checkpoint to /opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000010000
+2026-05-31 00:24:45 - __main__ - INFO - Training completed!
+
+Training completed!
+Log saved: /opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/robomimic_can_condinst_seed0.log

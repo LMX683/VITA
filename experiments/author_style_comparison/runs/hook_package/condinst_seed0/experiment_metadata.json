@@ -1,0 +1,16 @@
+{
+    "task": "hook_package",
+    "task_id": 2,
+    "policy": "condinst",
+    "branch": "vita-condinst",
+    "commit": "44f2afef88a7306818f4af29c4bcf39582465dcf",
+    "seed": 0,
+    "train_steps": 1000,
+    "eval_freq": 5000,
+    "checkpoint_freq": 5000,
+    "batch_size": 128,
+    "device": "cuda:0",
+    "python": "/opt/data/lmx/miniconda3/envs/vita/bin/python",
+    "run_dir": "/opt/data/lmx/VLA/VITA/experiments/author_style_comparison/runs/hook_package/condinst_seed0",
+    "log_file": "/opt/data/lmx/VLA/VITA/experiments/author_style_comparison/logs/hook_package/condinst_seed0.log"
+}

@@ -1,0 +1,16 @@
+{
+    "task": "hook_package",
+    "task_id": 2,
+    "policy": "vlsource",
+    "branch": "vita-vlsource",
+    "commit": "089b764f8d3266213bd3cc12be04c208e64c7692",
+    "seed": 0,
+    "train_steps": 1000,
+    "eval_freq": 5000,
+    "checkpoint_freq": 5000,
+    "batch_size": 128,
+    "device": "cuda:0",
+    "python": "/opt/data/lmx/miniconda3/envs/vita/bin/python",
+    "run_dir": "/opt/data/lmx/VLA/VITA/experiments/author_style_comparison/runs/hook_package/vlsource_seed0",
+    "log_file": "/opt/data/lmx/VLA/VITA/experiments/author_style_comparison/logs/hook_package/vlsource_seed0.log"
+}

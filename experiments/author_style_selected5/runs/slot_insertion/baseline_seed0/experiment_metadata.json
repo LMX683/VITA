@@ -1,0 +1,16 @@
+{
+    "task": "slot_insertion",
+    "task_id": 4,
+    "policy": "baseline",
+    "branch": "vita-baseline",
+    "git_commit": "44f2afef88a7306818f4af29c4bcf39582465dcf",
+    "git_branch": "vita-condinst",
+    "seed": 0,
+    "train_steps": 10000,
+    "eval_freq": 500,
+    "checkpoint_freq": 2000,
+    "batch_size": 128,
+    "device": "cuda:0",
+    "run_dir": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/runs/slot_insertion/baseline_seed0",
+    "log_file": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/slot_insertion_baseline_seed0.log"
+}

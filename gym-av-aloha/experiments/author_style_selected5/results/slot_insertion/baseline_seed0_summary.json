@@ -1,0 +1,15 @@
+{
+  "task": "slot_insertion",
+  "policy": "baseline",
+  "training_status": "completed_eval_valid",
+  "eval_backfilled": true,
+  "eval_backfill_note": "training completed earlier; eval metrics were backfilled after cleanup",
+  "eval_n_episodes": 50,
+  "avg_sum_reward": 112.44,
+  "avg_max_reward": 2.74,
+  "pc_success": 20.0,
+  "eval_s": 1458.6550211906433,
+  "eval_ep_s": 29.173100428581236,
+  "checkpoint_path": "/opt/data/lmx/VLA/VITA/flare_outputs/avaloha_slot_insertion/vita/baseline_seed0/checkpoints/step_0000010000",
+  "eval_timestamp": "2026-05-31T16:55:50.705272"
+}

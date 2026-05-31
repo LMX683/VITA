@@ -1,0 +1,1 @@
+/opt/data/lmx/miniconda3/envs/vita/bin/python -m flare.train     policy=condinst     task=hook_package     session=condinst_seed0     seed=0     device=cuda:0     train.steps=10000     train.batch_size=128     train.num_workers=16     val.val_offline_freq=5000     val.val_online_freq=0     train.save_freq=5000     wandb.enable=false policy.task_id=2

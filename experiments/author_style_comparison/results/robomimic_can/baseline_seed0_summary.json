@@ -1,0 +1,32 @@
+{
+  "task": "robomimic_can",
+  "policy": "vita",
+  "branch": null,
+  "commit": null,
+  "training_status": "completed",
+  "start_time": "2026-05-30T19:10:39",
+  "end_time": "2026-05-30T20:26:26",
+  "final_step": 10000,
+  "final_loss": 0.095,
+  "final_grad_norm": 0.532,
+  "final_lr": 9.0e-09,
+  "eval_metrics": {
+    "avg_sum_reward": 1.0,
+    "avg_max_reward": 1.0,
+    "pc_success": 100.0,
+    "eval_s": 73.51170420646667,
+    "eval_ep_s": 3.675585317611694
+  },
+  "checkpoint_paths": {
+    "best_pc_success": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/vita-20260530_191039/checkpoints/best_pc_success",
+    "best_avg_max_reward": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/vita-20260530_191039/checkpoints/best_avg_max_reward",
+    "final_step": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/vita-20260530_191039/checkpoints/step_0000010000"
+  },
+  "run_dir": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/vita-20260530_191039",
+  "pid_status": "completed (no PID info in log)",
+  "notes": [
+    "Training completed successfully at step 10K (displayed as '10K' in log, checkpoint filename is step_0000010000).",
+    "Final eval achieved 100% success rate (pc_success=100.0).",
+    "No git branch or commit info found in log."
+  ]
+}

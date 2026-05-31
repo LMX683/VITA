@@ -1,0 +1,16 @@
+{
+    "task": "hook_package",
+    "task_id": 2,
+    "policy": "baseline",
+    "branch": "vita-baseline",
+    "commit": "7f348152f95a33eec4dee30287e250d0058a4348",
+    "seed": 0,
+    "train_steps": 10000,
+    "eval_freq": 5000,
+    "checkpoint_freq": 5000,
+    "batch_size": 128,
+    "device": "cuda:0",
+    "python": "/opt/data/lmx/miniconda3/envs/vita/bin/python",
+    "run_dir": "/opt/data/lmx/VLA/VITA/experiments/author_style_comparison/runs/hook_package/baseline_seed0_20260529_160648",
+    "log_file": "/opt/data/lmx/VLA/VITA/experiments/author_style_comparison/logs/hook_package/baseline_seed0.log_20260529_160648"
+}

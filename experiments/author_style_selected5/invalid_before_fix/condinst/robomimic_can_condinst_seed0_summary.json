@@ -1,0 +1,54 @@
+{
+  "task": "robomimic_can",
+  "policy": "condinst",
+  "policy_config_name": "vita",
+  "experiment_policy": "condinst",
+  "task_id": 6,
+  "branch": "vita-condinst",
+  "commit": null,
+  "training_status": "completed",
+  "start_time": "2026-05-30 23:25:05",
+  "end_time": null,
+  "train_wall_time": null,
+  "final_step": 10000,
+  "final_loss": 0.095,
+  "initial_loss": 2.042,
+  "min_loss": 0.094,
+  "mean_last_100_loss": 0.14873000000000014,
+  "loss_drop_ratio": 0.9534769833496572,
+  "final_grad_norm": 0.514,
+  "mean_last_100_grad_norm": 1.1259799999999998,
+  "final_lr": 9e-09,
+  "avg_update_s": 0.3189603960396042,
+  "avg_data_s": 0.023465346534653445,
+  "eval_metrics": {
+    "pc_success": null,
+    "avg_sum_reward": null,
+    "avg_max_reward": null,
+    "eval_s": null,
+    "eval_ep_s": null,
+    "action_mse": 0.06091254577040672,
+    "time_per_chunk_ms": 0.5775998885075402,
+    "time_per_action_ms": 0.0003646463942598107,
+    "chunks_per_sec": 1731.3022732464494
+  },
+  "efficiency_metrics": {
+    "inference_ms_per_action": 0.0003646463942598107,
+    "checkpoint_size_mb": 472.5283613204956,
+    "gpu_mem_gb": 72.0478515625,
+    "num_params_m": 49.5481899
+  },
+  "checkpoint_paths": {
+    "final_step": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0/checkpoints/step_0000010000"
+  },
+  "checkpoint_exists": true,
+  "run_dir": "/opt/data/lmx/VLA/VITA/flare_outputs/robomimic_can/vita/condinst_seed0",
+  "log_path": "/opt/data/lmx/VLA/VITA/experiments/author_style_selected5/logs/robomimic_can_condinst_seed0.log",
+  "error_message": null,
+  "warnings": [],
+  "missing_metrics": [],
+  "notes": [
+    "训练完成，共 10000 步",
+    "Loss 下降 95.3%"
+  ]
+}

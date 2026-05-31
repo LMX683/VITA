@@ -1,0 +1,237 @@
+2026-05-30 19:04:11 - __main__ - INFO - Starting training...
+2026-05-30 19:04:11 - __main__ - INFO - Using policy: vita
+2026-05-30 19:04:11 - __main__ - INFO - Configuration:
+session: ${policy.name}-${now:%Y%m%d_%H%M%S}
+base_dir: ${hydra:runtime.cwd}
+output_dir: ${base_dir}/flare_outputs/${task.name}/${policy.name}/${session}
+log_dir: ${output_dir}/logs
+checkpoint_dir: ${output_dir}/checkpoints
+checkpoint_path: null
+eval_dir: ${output_dir}/eval
+val_dir: ${output_dir}/val
+resume: false
+debug: false
+seed: 42
+device: cuda:0
+optimizer_lr: 0.0001
+optimizer_lr_backbone: 1.0e-05
+optimizer_betas:
+- 0.95
+- 0.999
+optimizer_eps: 1.0e-08
+optimizer_weight_decay: 1.0e-06
+scheduler_name: cosine
+scheduler_warmup_steps: 500
+use_ema: true
+ema_power: 0.75
+train:
+  steps: 10000
+  batch_size: 128
+  num_workers: 8
+  log_freq: 100
+  save_freq: 2000
+  keep_freq: 50000
+  grad_clip_norm: 1.0
+  save_best: true
+val:
+  num_episodes: 2
+  val_offline_freq: 500
+  val_online_freq: 1000
+  eval_n_episodes: 50
+  eval_n_envs: 25
+  batch_size: 512
+  num_viz_videos: 4
+  num_viz_samples: 4
+tensorboard:
+  enable: false
+wandb:
+  enable: false
+  project: vita-${task.name}
+  entity: null
+  name: ${session}-${policy.name}
+  notes: null
+  group: ${policy.name}
+  tags:
+  - ${policy.name}
+  - ${policy.runner}
+  - ${policy.flow_matcher.name}
+  upload_checkpoints: false
+resize_shape:
+- 240
+- 320
+crop_shape:
+- 224
+- 308
+task:
+  name: avaloha_hook_package
+  dataset_repo_id: iantc104/av_aloha_sim/av_aloha_sim_hook_package
+  dataset_root: ${oc.env:FLARE_DATASETS_DIR}/iantc104/av_aloha_sim_hook_package
+  dataset_episodes: null
+  override_stats:
+    observation.images.zed_cam_left:
+      mean:
+      - - - 0.485
+      - - - 0.456
+      - - - 0.406
+      std:
+      - - - 0.229
+      - - - 0.224
+      - - - 0.225
+  env_package: gym_av_aloha
+  env_name: hook-package-v1
+  env_kwargs:
+    fps: 8.33333333333
+    cameras:
+      zed_cam_left:
+      - 480
+      - 640
+    render_camera: zed_cam_left
+    enable_av: true
+    max_episode_steps: 125
+  fps: 8.333333333
+  image_keys:
+  - observation.images.zed_cam_left
+  state_key: observation.state
+  action_key: action
+  state_dim: 21
+  action_dim: 21
+policy:
+  name: vita
+  runner: policy_trainer
+  action_horizon: 8
+  pred_horizon: 16
+  obs_horizon: 1
+  observer:
+    name: resnet18
+    tokenize: false
+  vita:
+    decode_flow_latents: true
+    consistency_weight: 1.0
+    enc_contrastive_weight: 0.0
+    flow_contrastive_weight: 0.0
+    latent_dim: 512
+  flow_matcher:
+    name: exact
+    sigma: 0.0
+    num_sampling_steps: 6
+  flow_net:
+    name: simple_flow_net
+    hidden_dim: 512
+    num_layers: 4
+    mlp_ratio: 4
+    dropout: 0.0
+  obs_ae:
+    recon_weight: 0.0
+    hidden_dim: 512
+    num_layers: 1
+  action_ae:
+    kl_weight: 0.0
+    use_variational: false
+    enc_recon_weight: 0.5
+    flow_recon_weight: 0.5
+    recon_loss_type: l1
+    freeze_encoder: false
+    freeze_decoder: false
+    net:
+      encoder_type: cnn
+      decoder_type: simple
+      enc_hidden_dim: 512
+      dec_hidden_dim: 512
+      latent_dim: ${policy.vita.latent_dim}
+      num_heads: 8
+      mlp_ratio: 4
+      dropout: 0.0
+      num_layers: 4
+
+2026-05-30 19:04:11 - flare.policies.vita.vita_policy - INFO - Using 1D vision features.
+2026-05-30 19:04:11 - flare.policies.vita.vita_policy - INFO - Using cnn encoder and simple decoder for action autoencoder.
+2026-05-30 19:04:13 - flare.policies.vita.vita_policy - INFO - Using MLP for flow velocity prediction.
+2026-05-30 19:04:13 - __main__ - INFO - Number of parameters: 31.09M | Trainable params: 31.09M
+2026-05-30 19:04:13 - flare.utils.dataset_utils - INFO - Creating dataset with repo_id=iantc104/av_aloha_sim/av_aloha_sim_hook_package and root=/opt/data/lmx/VLA/VITA/gym-av-aloha/outputs/iantc104/av_aloha_sim_hook_package
+2026-05-30 19:04:13 - flare.utils.dataset_utils - INFO - Delta timestamps:
+{   'action': [   0.0,
+                  0.12000000000479999,
+                  0.24000000000959998,
+                  0.36000000001439997,
+                  0.48000000001919996,
+                  0.600000000024,
+                  0.7200000000287999,
+                  0.8400000000336,
+                  0.9600000000383999,
+                  1.0800000000432,
+                  1.200000000048,
+                  1.3200000000527998,
+                  1.4400000000575999,
+                  1.5600000000624,
+                  1.6800000000672,
+                  1.8000000000719998],
+    'observation.images.zed_cam_left': [0.0],
+    'observation.state': [0.0]}
+2026-05-30 19:04:18 - flare.utils.dataset_utils - INFO - Creating dataset with repo_id=iantc104/av_aloha_sim/av_aloha_sim_hook_package and root=/opt/data/lmx/VLA/VITA/gym-av-aloha/outputs/iantc104/av_aloha_sim_hook_package
+2026-05-30 19:04:18 - flare.utils.dataset_utils - INFO - Delta timestamps:
+{   'action': [   0.0,
+                  0.12000000000479999,
+                  0.24000000000959998,
+                  0.36000000001439997,
+                  0.48000000001919996,
+                  0.600000000024,
+                  0.7200000000287999,
+                  0.8400000000336,
+                  0.9600000000383999,
+                  1.0800000000432,
+                  1.200000000048,
+                  1.3200000000527998,
+                  1.4400000000575999,
+                  1.5600000000624,
+                  1.6800000000672,
+                  1.8000000000719998],
+    'observation.images.zed_cam_left': [0.0],
+    'observation.state': [0.0]}
+2026-05-30 19:04:23 - __main__ - INFO - Train: 20509 frames | 100 episodes | 152 batches
+2026-05-30 19:04:23 - __main__ - INFO - Val: 20509 frames | 100 episodes | 1 batches
+2026-05-30 19:04:23 - root - INFO - 
+        Creating 25 environments
+        id=gym_av_aloha/hook-package-v1
+        kwargs={'fps': 8.33333333333, 'cameras': {'zed_cam_left': [480, 640]}, 'render_camera': 'zed_cam_left', 'enable_av': True, 'max_episode_steps': 125}
+    
+2026-05-30 19:04:23 - absl - INFO - MUJOCO_GL is not set, so an OpenGL backend will be chosen automatically.
+/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/glfw/__init__.py:917: GLFWError: (65550) b'X11: The DISPLAY environment variable is missing'
+  warnings.warn(message, GLFWError)
+2026-05-30 19:04:23 - absl - INFO - Successfully imported OpenGL backend: glfw
+2026-05-30 19:04:23 - absl - INFO - MuJoCo library version is: 3.8.1
+Error executing job with overrides: ['policy=vita', 'task=hook_package', 'train.steps=10000', 'train.batch_size=128', 'train.num_workers=8', 'train.save_freq=2000', 'train.log_freq=100', 'val.val_offline_freq=500', 'val.val_online_freq=1000', 'wandb.enable=false', 'tensorboard.enable=false', 'device=cuda:0', 'seed=42']
+Traceback (most recent call last):
+  File "/opt/data/lmx/VLA/VITA/flare/train.py", line 72, in train
+    eval_env = create_eval_env(
+  File "/opt/data/lmx/VLA/VITA/flare/utils/eval.py", line 47, in create_eval_env
+    eval_env = gym.vector.SyncVectorEnv([
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/gymnasium/vector/sync_vector_env.py", line 53, in __init__
+    self.envs = [env_fn() for env_fn in env_fns]
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/gymnasium/vector/sync_vector_env.py", line 53, in <listcomp>
+    self.envs = [env_fn() for env_fn in env_fns]
+  File "/opt/data/lmx/VLA/VITA/flare/utils/eval.py", line 48, in <lambda>
+    lambda: gym.make(
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/gymnasium/envs/registration.py", line 802, in make
+    env = env_creator(**env_spec_kwargs)
+  File "/opt/data/lmx/VLA/VITA/gym-av-aloha/gym_av_aloha/env/tasks/hook_package_env.py", line 24, in __init__
+    super().__init__(**kwargs)
+  File "/opt/data/lmx/VLA/VITA/gym-av-aloha/gym_av_aloha/env/sim_env.py", line 82, in __init__
+    self.physics = mjcf.Physics.from_mjcf_model(self.mjcf_root)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mjcf/physics.py", line 461, in from_mjcf_model
+    return cls.from_xml_string(xml_string=xml_string, assets=assets)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mujoco/engine.py", line 444, in from_xml_string
+    return cls.from_model(model)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mujoco/engine.py", line 427, in from_model
+    return cls(data)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mujoco/engine.py", line 123, in __init__
+    self._reload_from_data(data)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mjcf/physics.py", line 496, in _reload_from_data
+    super()._reload_from_data(data)
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mujoco/engine.py", line 407, in _reload_from_data
+    model=index.struct_indexer(self.model, 'mjmodel', axis_indexers),
+  File "/opt/data/lmx/miniconda3/envs/vita/lib/python3.10/site-packages/dm_control/mujoco/index.py", line 628, in struct_indexer
+    attr = getattr(struct, field_name)
+AttributeError: 'MjModel' object has no attribute 'cam_orthographic'
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+sim_config loaded
