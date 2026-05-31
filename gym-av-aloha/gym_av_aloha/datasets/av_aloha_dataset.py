@@ -255,7 +255,7 @@ class AVAlohaDataset(torch.utils.data.Dataset):
         self.meta = AVAlohaDatasetMeta(repo_id=self.repo_id, root=self.root)
 
         # if no episodes are specified, use all episodes in the replay buffer
-        if not self.episodes: 
+        if not self.episodes:
             self.episodes = list(range(self.meta.num_episodes))
 
         # calculate length of the dataset
@@ -263,13 +263,24 @@ class AVAlohaDataset(torch.utils.data.Dataset):
 
         # add task index to delta timestamps
         if 'task_index' in self.features:
-            self.delta_timestamps['task_index'] = [0]  
+            self.delta_timestamps['task_index'] = [0]
 
         # from and to indices for episodes
         self.episode_data_index = get_episode_data_index({
             i: {'length': length}
             for i, length in enumerate(self.replay_buffer.episode_lengths)
         }, self.episodes)
+
+        # Build a frame-to-episode mapping for selected episodes
+        # This maps global frame index (0 to self.length-1) to local episode index (0 to len(self.episodes)-1)
+        self._frame_to_episode_idx = []
+        self._frame_to_global_frame_idx = []
+        for ep_local_idx, ep_global_idx in enumerate(self.episodes):
+            ep_start = self.episode_data_index["from"][ep_local_idx].item()
+            ep_end = self.episode_data_index["to"][ep_local_idx].item()
+            for frame_idx in range(ep_start, ep_end):
+                self._frame_to_episode_idx.append(ep_local_idx)
+                self._frame_to_global_frame_idx.append(frame_idx)
 
         # Check timestamps
         timestamps = np.array(self.replay_buffer['timestamp'])
@@ -344,13 +355,20 @@ class AVAlohaDataset(torch.utils.data.Dataset):
         return self.meta.tasks
 
     def __len__(self) -> int:
-        return self.num_frames
+        return self.length
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
-        ep_idx = self.replay_buffer["episode_index"][idx]
+        # Map local frame index to global frame index and episode index
+        if hasattr(self, '_frame_to_global_frame_idx') and self._frame_to_global_frame_idx:
+            global_idx = self._frame_to_global_frame_idx[idx]
+            ep_idx = self._frame_to_episode_idx[idx]
+        else:
+            global_idx = idx
+            ep_idx = self.replay_buffer["episode_index"][idx]
+
         item = {"episode_index": torch.tensor(ep_idx)}
 
-        query_indices, padding = self._get_query_indices(idx, ep_idx)
+        query_indices, padding = self._get_query_indices(global_idx, ep_idx)
         query_result = self._query_replay_buffer(query_indices)
         item = {**item, **padding}
         for key, val in query_result.items():

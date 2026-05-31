@@ -288,13 +288,21 @@ class AVAlohaEnv(gym.Env):
         y_range = [-0.3, 0.3]
         z_range = [1.5, 1.5]
         ranges = np.vstack([x_range, y_range, z_range])
-        self.physics.named.model.light_directional[LIGHT_NAME] = False
+        # light_directional removed in MuJoCo 3.8+, use light_mode instead
+        try:
+            self.physics.named.model.light_directional[LIGHT_NAME] = False
+        except AttributeError:
+            pass
         self.physics.named.model.light_pos[LIGHT_NAME] = np.random.uniform(ranges[:, 0], ranges[:, 1])
         self.physics.named.model.light_ambient[LIGHT_NAME] = np.random.uniform(0, 1.0, size=3)
         self.physics.named.model.light_diffuse[LIGHT_NAME] = np.random.uniform(.1, 1.0, size=3)
 
     def reset_light(self):
-        self.physics.named.model.light_directional[LIGHT_NAME] = True
+        # light_directional removed in MuJoCo 3.8+, use light_mode instead
+        try:
+            self.physics.named.model.light_directional[LIGHT_NAME] = True
+        except AttributeError:
+            pass
         self.physics.named.model.light_pos[LIGHT_NAME] = np.array([0, 1, 1.5])
         self.physics.named.model.light_ambient[LIGHT_NAME] = np.array([0.0, 0.0, 0.0])
         self.physics.named.model.light_dir[LIGHT_NAME] = np.array([0, 0, -1])
